@@ -1,0 +1,356 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1qEwB_1wRwGgRN_cFnZL7mt08UAfVSYxoN6bPTimNlJjhQiVSDmOjfXxuSbCzm-VRKLf68GKT",
+          "mode": "list",
+          "cachedResultName": "Untitled form (File responses)",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1qEwB_1wRwGgRN_cFnZL7mt08UAfVSYxoN6bPTimNlJjhQiVSDmOjfXxuSbCzm-VRKLf68GKT"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        16
+      ],
+      "id": "56a274df-206d-4888-bfa1-2011bdb13653",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "urzE8H75qlUBjy3M",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{$json.id}}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -64,
+        16
+      ],
+      "id": "de930b68-3b22-493c-bfa9-72539c17fe31",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "urzE8H75qlUBjy3M",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        16
+      ],
+      "id": "b334f4dc-dbfa-43d1-be9c-448522f0d821",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert HR Resume Parser.\n\nExtract the following information from the resume.\n\nReturn ONLY valid JSON.\n\nFields:\n- name\n- email\n- phone\n- education\n- experience\n- skills\n- projects\n\nResume:\n\n{{ $('Extract from File').item.json.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        16
+      ],
+      "id": "bc69255a-880e-41a4-bf82-5d4ee55b8134",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        224
+      ],
+      "id": "23d7751c-6f8a-45f6-b38b-9568cbd97196",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "AEZu4cXowI2JF8z1",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output;\n\n// Remove ```json and ``` wrappers\nconst clean = raw\n  .replace(/^```json\\s*/i, \"\")\n  .replace(/^```\\s*/i, \"\")\n  .replace(/\\s*```$/, \"\")\n  .trim();\n\nreturn [\n  {\n    json: JSON.parse(clean)\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        16
+      ],
+      "id": "fb14c54d-5970-4e45-83e2-045faff3b55b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an ATS (Applicant Tracking System).\n\nEvaluate the following candidate for the position of AI Engineer Trainee.\n\nJob Description:\n\nRequired Skills:\n- Python\n- Machine Learning\n- Deep Learning\n- TensorFlow\n- SQL\n- Git\n- Problem Solving\n- Communication\n\nCandidate Information:\n\n{{ JSON.stringify($json) }}\n\nReturn ONLY valid JSON.\n\n{\n  \"ats_score\": 0,\n  \"matched_skills\": [],\n  \"missing_skills\": [],\n  \"recommendation\": \"\",\n  \"reason\": \"\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        912,
+        16
+      ],
+      "id": "2f9d9983-7f1c-4c50-9109-abe03404d414",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        224
+      ],
+      "id": "d94c26d6-6ea3-4aa7-9e61-bdaee19dbaa8",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "AEZu4cXowI2JF8z1",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output;\n\nconst clean = raw\n  .replace(/^```json\\s*/i, \"\")\n  .replace(/^```\\s*/i, \"\")\n  .replace(/\\s*```$/, \"\")\n  .trim();\n\nreturn [\n  {\n    json: JSON.parse(clean)\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        16
+      ],
+      "id": "d147ada1-2552-4383-a7d3-69d3f73100ed",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "89e9eae5-442d-4f57-b511-95128b2e2545",
+              "leftValue": "={{$json.ats_score}}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1472,
+        16
+      ],
+      "id": "73cfc6ad-96a0-444e-a875-e29b6a82d806",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code in JavaScript').item.json.email }}",
+        "subject": "Interview Invitation - AI Engineer Trainee",
+        "message": "=<p>Dear {{ $('Code in JavaScript').item.json.name }},</p>\n\n<p>Congratulations!</p>\n\n<p>Your resume has successfully passed our AI screening process.</p>\n\n<p><strong>ATS Score:</strong> {{ $('Code in JavaScript1').item.json.ats_score }}</p>\n\n<p>We are pleased to invite you to the next stage of our recruitment process.</p>\n\n<p>We will contact you shortly with the interview schedule.</p>\n\n<p>Best Regards,<br>\nHR Team</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        0
+      ],
+      "id": "57749dd5-da84-4dc4-937f-ec35e9c93ea4",
+      "name": "Send a message",
+      "webhookId": "91d041f5-d1c3-49a7-9457-86cce8a93ad0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "P8btTcWGeTbZTlON",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0b7889ac-f39d-4c6c-a72c-835b50c19a36",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0a1030fdc4e482d221f7052dc757eddcc7d71105a75866646aa9e7743f5e2887"
+  },
+  "nodeGroups": [],
+  "id": "4WXiJs2f6NZvbp8W",
+  "tags": []
+}
